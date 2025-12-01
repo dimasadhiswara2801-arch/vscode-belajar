@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Galeri Foto - Contoh Web Bergambar</title>
+  <style>
+    :root{ --bg:#f7f7fb; --card:#ffffff; --accent:#4f46e5; --muted:#6b7280 }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;background:var(--bg);color:#111}
+    header{background:linear-gradient(90deg, rgba(79,70,229,0.95), rgba(99,102,241,0.95));color:#fff;padding:28px 20px}
+    .container{max-width:1100px;margin:0 auto;padding:20px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .brand h1{margin:0;font-size:20px;letter-spacing:0.2px}
+    .lead{margin-top:10px;opacity:0.95}
+
+    .hero{display:flex;gap:20px;align-items:center;margin-top:18px}
+    .hero img{width:320px;max-width:40%;border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,0.12)}
+
+    main{padding:30px 0}
+    .controls{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+    .search{display:flex;gap:8px}
+    .search input{padding:10px 12px;border-radius:8px;border:1px solid #e6e9ef;background:#fff;min-width:220px}
+    .btn{background:var(--accent);color:#fff;padding:10px 14px;border-radius:8px;border:0;cursor:pointer}
+
+    .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+    .card{background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 6px 18px rgba(15,23,42,0.06);cursor:pointer;transition:transform .18s}
+    .card:hover{transform:translateY(-6px)}
+    .card img{width:100%;height:160px;object-fit:cover;display:block}
+    .caption{padding:10px 12px}
+    .caption h3{margin:0;font-size:15px}
+    .caption p{margin:6px 0 0;font-size:13px;color:var(--muted)}
+
+    footer{padding:30px 0;color:var(--muted);font-size:14px}
+
+    /* Lightbox */
+    .lightbox{position:fixed;inset:0;background:rgba(2,6,23,0.7);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+    .lightbox.open{display:flex}
+    .lightbox .content{max-width:1000px;width:100%;background:#fff;border-radius:10px;overflow:hidden}
+    .lightbox img{width:100%;height:calc(100vh - 160px);object-fit:contain;background:#000}
+    .lightbox .meta{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
+    .close{background:#111;color:#fff;border:0;padding:8px 10px;border-radius:8px;cursor:pointer}
+
+    @media(max-width:700px){
+      .hero{flex-direction:column}
+      .hero img{max-width:100%}
+      .lightbox img{height:60vh}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="brand">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+          <rect width="24" height="24" rx="6" fill="rgba(255,255,255,0.12)"/>
+          <path d="M7 13L10 9L14 15L17 11" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <h1>Galeri Foto</h1>
+          <div class="lead">Contoh halaman web bergambar sederhana — klik gambar untuk memperbesar</div>
+        </div>
+      </div>
+
+      <div class="hero">
+        <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=abcd" alt="Foto utama"/>
+        <div>
+          <h2 style="margin:0 0 8px">Selamat datang!</h2>
+          <p style="margin:0;color:rgba(255,255,255,0.9)">Halaman ini menampilkan galeri gambar yang responsif. Kamu bisa mengganti URL gambar di bagian <code>data-images</code> atau pada tag <code>&lt;img&gt;</code>.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="controls">
+      <div class="search">
+        <input id="filter" placeholder="Cari judul..." />
+        <button class="btn" id="clearBtn">Bersihkan</button>
+      </div>
+      <div>
+        <button class="btn" id="shuffleBtn">Acak gambar</button>
+      </div>
+    </div>
+
+    <section class="gallery" id="gallery" aria-live="polite">
+      <!-- Kartu gambar dibuat otomatis oleh JavaScript -->
+    </section>
+
+    <footer>
+      <p>© 2025 Contoh Web Bergambar — dibuat dengan HTML, CSS, dan sedikit JavaScript.</p>
+    </footer>
+  </main>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-hidden="true">
+    <div class="content">
+      <img id="lightboxImg" src="" alt="" />
+      <div class="meta">
+        <div id="lightboxCaption">Caption</div>
+        <div>
+          <button class="close" id="prevBtn">⟨</button>
+          <button class="close" id="nextBtn">⟩</button>
+          <button class="close" id="closeBtn">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Daftar gambar — kamu bisa ganti URLnya atau tambahkan lebih banyak
+    const images = [
+      {src: 'https://images.unsplash.com/photo-1482192596544-9eb780fc7f66?q=80&w=1200&auto=format&fit=crop', title: 'Pemandangan Gunung'},
+      {src: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1200&auto=format&fit=crop', title: 'Pantai Indah'},
+      {src: 'https://images.unsplash.com/photo-1491553895911-0055eca6402d?q=80&w=1200&auto=format&fit=crop', title: 'Hutan Rimba'},
+      {src: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=1200&auto=format&fit=crop', title: 'Kota di Malam Hari'},
+      {src: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1200&auto=format&fit=crop', title: 'Bunga Cantik'},
+      {src: 'https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?q=80&w=1200&auto=format&fit=crop', title: 'Jalan Bersejarah'}
+    ];
+
+    const gallery = document.getElementById('gallery');
+    const filterInput = document.getElementById('filter');
+    const clearBtn = document.getElementById('clearBtn');
+    const shuffleBtn = document.getElementById('shuffleBtn');
+
+    function renderList(list){
+      gallery.innerHTML = '';
+      list.forEach((it, idx)=>{
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.setAttribute('data-index', idx);
+
+        card.innerHTML = `
+          <img src="${it.src}&q=80&w=800&auto=format&fit=crop" alt="${escapeHtml(it.title)}" loading="lazy" />
+          <div class="caption">
+            <h3>${escapeHtml(it.title)}</h3>
+            <p>Klik untuk memperbesar</p>
+          </div>
+        `;
+
+        card.addEventListener('click', ()=> openLightbox(idx));
+        gallery.appendChild(card);
+      });
+    }
+
+    function escapeHtml(s){ return String(s).replace(/[&<>"]/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c])); }
+
+    // Filter sederhana
+    filterInput.addEventListener('input', ()=>{
+      const q = filterInput.value.trim().toLowerCase();
+      if(!q) return renderList(images);
+      const filtered = images.filter(i => i.title.toLowerCase().includes(q));
+      renderList(filtered);
+    });
+
+    clearBtn.addEventListener('click', ()=>{ filterInput.value=''; renderList(images); });
+
+    shuffleBtn.addEventListener('click', ()=>{
+      const shuffled = [...images].sort(()=>Math.random()-0.5);
+      renderList(shuffled);
+    });
+
+    // Lightbox behavior
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+    const closeBtn = document.getElementById('closeBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    let currentIndex = 0;
+
+    function openLightbox(idx){
+      currentIndex = idx;
+      const item = images[idx];
+      lightboxImg.src = item.src + '&q=90&w=1600&auto=format&fit=crop';
+      lightboxImg.alt = item.title;
+      lightboxCaption.textContent = item.title;
+      lightbox.classList.add('open');
+      lightbox.setAttribute('aria-hidden','false');
+    }
+
+    function closeLightbox(){
+      lightbox.classList.remove('open');
+      lightbox.setAttribute('aria-hidden','true');
+      lightboxImg.src = '';
+    }
+
+    prevBtn.addEventListener('click', ()=>{
+      currentIndex = (currentIndex - 1 + images.length) % images.length;
+      openLightbox(currentIndex);
+    });
+    nextBtn.addEventListener('click', ()=>{
+      currentIndex = (currentIndex + 1) % images.length;
+      openLightbox(currentIndex);
+    });
+
+    closeBtn.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e)=>{ if(e.target === lightbox) closeLightbox(); });
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeLightbox(); if(e.key==='ArrowLeft') prevBtn.click(); if(e.key==='ArrowRight') nextBtn.click(); });
+
+    // Inisialisasi
+    renderList(images);
+  </script>
+</body>
+</html>

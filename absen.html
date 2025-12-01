@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Rekap Data Mahasiswa</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      max-width: 900px;
+      margin: 32px auto;
+      padding: 0 16px;
+      color: #0f172a;
+      background: #f8fafc;
+    }
+    h1 { font-size: 1.6rem; margin-bottom: 6px; }
+    p.lead { color: #475569; margin-top: 0; margin-bottom: 18px; }
+    .card { background: #fff; border-radius: 10px; box-shadow: 0 6px 18px rgba(2,6,23,0.06); padding: 16px; margin-bottom: 18px; }
+    label { display:block; margin:8px 0 4px; font-weight:600; font-size:0.95rem; }
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      box-sizing: border-box;
+      font-size: 0.95rem;
+    }
+    .grid {
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    button {
+      background:#0ea5a4;
+      color:white;
+      border:none;
+      padding:10px 14px;
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:600;
+    }
+    button.secondary { background:#64748b; }
+    table { width:100%; border-collapse: collapse; margin-top:12px; }
+    th, td { text-align:left; padding:8px 10px; border-bottom:1px solid #e6eef6; }
+    th { background:#f1f5f9; font-weight:700; }
+    .result { margin-top: 12px; font-weight:700; }
+    .small-muted { font-size:0.85rem; color:#64748b; }
+    .row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+  </style>
+</head>
+<body>
+  <h1>Rekap Data Mahasiswa (Konversi dari C++)</h1>
+  <p class="lead">Masukkan data 3 mahasiswa: nama, NIM, IPK, kota, dan provinsi. Lalu klik <strong>Rekap Data</strong>.</p>
+
+  <form id="mahasiswaForm" class="card" onsubmit="return false;">
+    <!-- Kita buat input untuk 3 mahasiswa, sesuai program C++ (n = 3) -->
+    <div id="inputsContainer">
+      <!-- JS akan mengisi isi ini saat load -->
+    </div>
+
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button id="rekapBtn" type="button">Rekap Data</button>
+      <button id="resetBtn" type="button" class="secondary">Reset</button>
+    </div>
+  </form>
+
+  <div id="output" class="card" style="display:none;">
+    <h2>=== Rekap Data Mahasiswa ===</h2>
+    <div id="tableWrap"></div>
+    <div id="avgWrap" class="result"></div>
+  </div>
+
+<script>
+  (function() {
+    const N = 3; // jumlah mahasiswa, sesuai program C++
+    const inputsContainer = document.getElementById('inputsContainer');
+    const output = document.getElementById('output');
+    const tableWrap = document.getElementById('tableWrap');
+    const avgWrap = document.getElementById('avgWrap');
+
+    // buat blok input untuk tiap mahasiswa
+    for (let i = 0; i < N; i++) {
+      const block = document.createElement('div');
+      block.className = 'card';
+      block.style.marginBottom = '10px';
+
+      block.innerHTML = `
+        <h3>Input Data Mahasiswa ke-${i+1}</h3>
+        <div class="grid">
+          <div>
+            <label for="nama_${i}">Nama</label>
+            <input id="nama_${i}" type="text" placeholder="Masukkan nama" />
+          </div>
+          <div>
+            <label for="nim_${i}">NIM</label>
+            <input id="nim_${i}" type="text" placeholder="Masukkan NIM" />
+          </div>
+          <div>
+            <label for="ipk_${i}">IPK</label>
+            <input id="ipk_${i}" type="number" step="0.01" min="0" max="4" placeholder="Contoh: 3.75" />
+          </div>
+        </div>
+
+        <div style="margin-top:8px;" class="grid">
+          <div>
+            <label for="kota_${i}">Kota</label>
+            <input id="kota_${i}" type="text" placeholder="Masukkan kota" />
+          </div>
+          <div>
+            <label for="prov_${i}">Provinsi</label>
+            <input id="prov_${i}" type="text" placeholder="Masukkan provinsi" />
+          </div>
+        </div>
+      `;
+      inputsContainer.appendChild(block);
+    }
+
+    function readData() {
+      const data = [];
+      for (let i = 0; i < N; i++) {
+        const nama = document.getElementById('nama_'+i).value.trim();
+        const nim  = document.getElementById('nim_'+i).value.trim();
+        const ipkRaw = document.getElementById('ipk_'+i).value;
+        const ipk  = ipkRaw === '' ? NaN : parseFloat(ipkRaw);
+        const kota = document.getElementById('kota_'+i).value.trim();
+        const prov = document.getElementById('prov_'+i).value.trim();
+
+        data.push({
+          nama: nama,
+          nim: nim,
+          ipk: ipk,
+          addr: { kotA: kota, provinsi: prov }
+        });
+      }
+      return data;
+    }
+
+    function validateData(data) {
+      const errors = [];
+      data.forEach((m, idx) => {
+        if (!m.nama) errors.push(`Mahasiswa ke-${idx+1}: nama kosong.`);
+        if (!m.nim)  errors.push(`Mahasiswa ke-${idx+1}: NIM kosong.`);
+        if (!Number.isFinite(m.ipk) || m.ipk < 0 || m.ipk > 4) errors.push(`Mahasiswa ke-${idx+1}: IPK harus angka antara 0 - 4.`);
+        if (!m.addr.kotA) errors.push(`Mahasiswa ke-${idx+1}: kota kosong.`);
+        if (!m.addr.provinsi) errors.push(`Mahasiswa ke-${idx+1}: provinsi kosong.`);
+      });
+      return errors;
+    }
+
+    function tampilkanRekap(data) {
+      // buat tabel
+      let html = '<table><thead><tr><th>#</th><th>Nama</th><th>NIM</th><th>IPK</th><th>Alamat</th></tr></thead><tbody>';
+      data.forEach((m, idx) => {
+        html += `<tr>
+          <td>${idx+1}</td>
+          <td>${escapeHtml(m.nama)}</td>
+          <td>${escapeHtml(m.nim)}</td>
+          <td>${Number.isFinite(m.ipk) ? m.ipk.toFixed(2) : '-'}</td>
+          <td>${escapeHtml(m.addr.kotA)}, ${escapeHtml(m.addr.provinsi)}</td>
+        </tr>`;
+      });
+      html += '</tbody></table>';
+      tableWrap.innerHTML = html;
+
+      // hitung rata-rata IPK
+      let total = 0;
+      let count = 0;
+      data.forEach(m => {
+        if (Number.isFinite(m.ipk)) { total += m.ipk; count++; }
+      });
+      const rata = count > 0 ? (total / count) : 0;
+      avgWrap.textContent = `Rata-rata IPK kelas: ${rata.toFixed(2)}`;
+      output.style.display = 'block';
+      // scroll to results
+      output.scrollIntoView({behavior:'smooth'});
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return text
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    document.getElementById('rekapBtn').addEventListener('click', () => {
+      const data = readData();
+      const errors = validateData(data);
+      if (errors.length) {
+        alert('Ada kesalahan input:\\n- ' + errors.join('\\n- '));
+        return;
+      }
+      tampilkanRekap(data);
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      // kosongkan semua input
+      for (let i = 0; i < N; i++) {
+        document.getElementById('nama_'+i).value = '';
+        document.getElementById('nim_'+i).value = '';
+        document.getElementById('ipk_'+i).value = '';
+        document.getElementById('kota_'+i).value = '';
+        document.getElementById('prov_'+i).value = '';
+      }
+      output.style.display = 'none';
+    });
+
+  })();
+</script>
+</body>
+</html>

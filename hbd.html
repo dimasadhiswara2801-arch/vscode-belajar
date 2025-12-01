@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Selamat Ulang Tahun, Paras!</title>
+  <style>
+    :root{
+      --bg: linear-gradient(135deg,#fff7f0 0%, #fff0f7 50%, #f0f7ff 100%);
+      --card: rgba(255,255,255,0.9);
+      --accent: #d96b8b;
+      --muted: #755f5f;
+      --shadow: 0 8px 24px rgba(16,24,40,0.12);
+      --radius: 18px;
+    } 
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: var(--bg);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px;
+      color:#222;
+    }
+
+    .wrap{
+      width:100%;
+      max-width:960px;
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      display:grid;
+      grid-template-columns: 1fr 380px;
+      gap:20px;
+      align-items:stretch;
+    }
+
+    /* responsive */
+    @media (max-width:880px){
+      .wrap{grid-template-columns:1fr; padding-bottom:16px}
+    }
+
+    .left{
+      padding:28px;
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+      align-items:flex-start;
+      justify-content:center;
+    }
+
+    h1{
+      margin:0;
+      font-size:28px;
+      color:var(--accent);
+      letter-spacing:0.2px;
+    }
+
+    p.lead{
+      margin:0;
+      font-size:16px;
+      color:var(--muted);
+      line-height:1.5;
+    }
+
+    .cta-row{display:flex; gap:12px; margin-top:6px; flex-wrap:wrap;}
+    .btn{
+      background:var(--accent);
+      color:white;
+      border:none;
+      padding:10px 14px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:600;
+      box-shadow: 0 6px 18px rgba(217,107,139,0.18);
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+    .btn.ghost{
+      background:transparent;
+      color:var(--accent);
+      border:2px solid rgba(217,107,139,0.18);
+      box-shadow:none;
+      font-weight:700;
+    }
+
+    .photo-area{
+      position:relative;
+      background:linear-gradient(180deg, rgba(0,0,0,0.04), rgba(0,0,0,0.02));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+    }
+
+    .photo{
+      width:100%;
+      max-width:320px;
+      border-radius:14px;
+      overflow:hidden;
+      border:6px solid #fff;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.12);
+    }
+
+    .photo img{
+      display:block;
+      width:100%;
+      height:auto;
+      object-fit:cover;
+    }
+
+    /* greeting badge */
+    .badge{
+      position:absolute;
+      top:18px;
+      left:18px;
+      background:linear-gradient(90deg,#ffd3e0,#ffd9c6);
+      color:#6b0631;
+      padding:8px 12px;
+      border-radius:999px;
+      font-weight:700;
+      box-shadow:0 8px 18px rgba(0,0,0,0.08);
+      transform:rotate(-6deg);
+    }
+
+    /* small message box */
+    .message{
+      background:rgba(255,255,255,0.95);
+      border-radius:12px;
+      padding:14px;
+      box-shadow:0 8px 20px rgba(0,0,0,0.06);
+      margin-top:4px;
+      font-size:15px;
+    }
+
+    .from{
+      margin-top:8px;
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    footer{
+      margin-top:10px;
+      font-size:12px;
+      color:#999;
+    }
+
+    /* confetti simple animation */
+    .confetti {
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+    }
+    .confetti i{
+      position:absolute;
+      width:10px;height:14px;
+      background:linear-gradient(180deg,#ffdce6,#ffd3e0);
+      opacity:0.95;
+      transform-origin:center;
+      animation: fall linear infinite;
+      border-radius:2px;
+    }
+    @keyframes fall{
+      0%{transform:translateY(-30vh) rotate(0) translateX(0); opacity:1}
+      100%{transform:translateY(120vh) rotate(720deg) translateX(40px); opacity:0.9}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" role="main">
+    <div class="left">
+      <h1>Selamat Ulang Tahun, Paras Pacira 🎉</h1>
+      <p class="lead">Hari ini spesial—semoga semua kebahagiaan, tawa, dan kejutan manis datang menyertaimu. Terima kasih sudah menjadi dirimu yang hangat & istimewa.</p>
+
+      <div class="message">
+        <strong>Doa & Harapan:</strong>
+        <div style="margin-top:8px;">
+          Semoga sehat selalu, mimpi-mimpi cepat tercapai, dan setiap hari dipenuhi cinta serta senyum.
+        </div>
+        <div class="from">— Dengan sayang, [Dimas adhiswara]</div>
+      </div>
+
+      <div class="cta-row">
+        <!-- tombol untuk buka modal (bisa ganti ke tindakan lain) -->
+        <a class="btn" href="#photo" onclick="playBeat()">Lihat Foto</a>
+
+        <!-- link download, gunakan attribute download -->
+        <a class="btn ghost" href="39e3b029-eace-481b-aa89-d9340c1498fb.jpeg" download="paras-pacira.jpeg">Download Foto</a>
+
+        <button class="btn" style="background:#7bd389" onclick="sendSurprise()">Kirim Kejutan 🎁</button>
+      </div>
+
+      <footer>
+        Tip: kalau mau ganti teks ucapan, edit bagian &lt;h1&gt; &amp; .message di file HTML ini.
+      </footer>
+    </div>
+
+    <div class="photo-area" id="photo">
+      <div class="badge">Happy Birthday</div>
+      <div class="photo" title="Paras Pacira">
+        <!-- Ganti src kalau filenamanya beda -->
+        <img src="-eace-39e3b029481b-aa89-d9340c1498fb.jpeg" alt="Foto Paras Pacira" />
+      </div>
+      <div class="confetti" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <script>
+    // buat sedikit confetti (kosmetik)
+    (function spawnConfetti(){
+      const wrap = document.querySelector('.confetti');
+      if(!wrap) return;
+      const colors = ['#ffd3e0','#ffd9c6','#c6f7f1','#dfe7ff','#ffd4a3'];
+      for(let i=0;i<26;i++){
+        const el = document.createElement('i');
+        el.style.left = (Math.random()*100)+'%';
+        el.style.top = (Math.random()*-40)+'%';
+        el.style.background = colors[i % colors.length];
+        el.style.width = (6 + Math.random()*12) + 'px';
+        el.style.height = (8 + Math.random()*18) + 'px';
+        el.style.animationDuration = (3 + Math.random()*4) + 's';
+        el.style.animationDelay = (Math.random()*2) + 's';
+        wrap.appendChild(el);
+      }
+    })();
+
+    // efek suara singkat (opsional). Browser mungkin memblokir autoplay.
+    function playBeat(){
+      try{
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.value = 660;
+        g.gain.value = 0.05;
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start();
+        setTimeout(()=>{ o.stop(); ctx.close(); }, 180);
+      }catch(e){
+        // ignore
+      }
+    }
+
+    // contoh fungsi kejutan (modal alert simple)
+    function sendSurprise(){
+      const name = prompt("Ketik namamu untuk dikirim ke Paras:", "Dari Dimas Adhiswara");
+      if(name !== null){
+        alert("Kejutan terkirim!\n\n" + (name || '') + " — ucapanmu sekarang tersiap.");
+      }
+    }
+  </script>
+</body>
+</html>
